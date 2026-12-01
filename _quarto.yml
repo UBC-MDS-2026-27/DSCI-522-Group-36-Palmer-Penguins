@@ -1,0 +1,4 @@
+project:
+  # only render the report (otherwise README.md and other .qmd files render too)
+  render:
+    - analysis/penguins-analysis.qmd

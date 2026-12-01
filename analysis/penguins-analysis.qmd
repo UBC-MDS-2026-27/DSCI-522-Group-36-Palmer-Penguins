@@ -37,64 +37,13 @@ We use the Palmer Archipelago (Antarctica) penguin dataset originally collected 
 The data were collected by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) program between 2007 and 2009 (Gorman et al., 2014), and curated for data science as the palmerpenguins data set (Horst et al., 2020), which can be found [here](https://allisonhorst.github.io/palmerpenguins/). To ensure full reproducibility, our analysis downloads the data directly from the palmerpenguins repository and saves an unmodified copy to `data/raw/`. Observations without a recorded sex cannot be used for supervised training or evaluation, so we removed the missing rows, along with the two penguins that are missing all body measurements. This leaves 333 penguins, and we save the cleaned data to `data/processed/`.
 
 ```{python}
-import os
-from pathlib import Path
-
-import matplotlib.pyplot as plt
 import pandas as pd
-import seaborn as sns
-from sklearn.impute import SimpleImputer
-from sklearn.metrics import classification_report
-from sklearn.model_selection import GridSearchCV, train_test_split
-from sklearn.neighbors import KNeighborsClassifier
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-
-# create the data folders if they don't exist
-# (git does not track empty folders)
-if Path.cwd().name != "analysis":
-    os.chdir("analysis")
-os.makedirs("../data/raw", exist_ok=True)
-os.makedirs("../data/processed", exist_ok=True)
-
-# download the Palmer penguins data (CSV) from the palmerpenguins repository
-url = "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv"
-df_raw = pd.read_csv(url)
-df_raw.to_csv("../data/raw/penguins.csv", index= False)
-
-# keep only the variables used in the analysis and drop rows with missing
-# values (penguins with no recorded sex cannot be used to train or test the model)
-cols_needed = ["species", "sex", "flipper_length_mm", "bill_length_mm",
-               "bill_depth_mm", "body_mass_g"]
-df_clean = df_raw[cols_needed].dropna().reset_index(drop=True)
-df_clean.to_csv("../data/processed/penguins_clean.csv", index=False)
 ```
 
 ### Analysis
 To uphold the golden rule of machine learning—ensuring that test observations never influence exploratory decisions, feature scaling, or hyperparameter selection— we split the cleaned dataset into training (75%) and test (25%) subsets prior to performing any exploratory data analysis or preprocessing. Because body size differs substantially across penguin species (for instance, a female Gentoo penguin is typically heavier than a male Adelie penguin), we partition the data separately for each species using stratified random sampling to preserve equal proportions of males and females in both sets. The split data is saved in the processed folder as well with the cleaned data. 
 
-```{python}
-# split each species before exploratory analysis
-features = ["flipper_length_mm", "bill_length_mm", "bill_depth_mm", "body_mass_g"]
-target = "sex"
-species_list = ["Adelie", "Chinstrap", "Gentoo"]
 
-splits = {}
-train_frames, test_frames = [], []
-for sp in species_list:
-    sub = df_clean[df_clean["species"] == sp]
-    X_train, X_test, y_train, y_test = train_test_split(
-        sub[features], sub[target], test_size=0.25, stratify=sub[target], random_state=522
-    )
-    splits[sp] = (X_train, X_test, y_train, y_test)
-    train_frames.append(X_train.assign(sex=y_train, species=sp))
-    test_frames.append(X_test.assign(sex=y_test, species=sp))
-
-train_eda = pd.concat(train_frames, ignore_index=True)
-test_df = pd.concat(test_frames, ignore_index=True)
-train_eda.to_csv("../data/processed/penguins_train.csv", index=False)
-test_df.to_csv("../data/processed/penguins_test.csv", index=False)
-```
 
 We used a k-Nearest Neighbors (k-NN) classifier for each species (Cover & Hart, 1967), which predicts a penguin's sex as the most common sex among the k training penguins with the most similar measurements. This suits our question because males and females form fairly distinct groups when their measurements are combined, and k-NN is simple to explain to field researchers. Because k-NN relies on distances, all four measurements were standardized (with median imputation as a safeguard against missing values) inside a pipeline, so these steps were learned from the training data only. We chose k using 5-fold cross-validation on the training set, trying odd values from 1 to 19, and used the test set only once, to evaluate the final models.
 
@@ -109,105 +58,29 @@ Before building our models, we explored the training data to check whether male 
 ```{python}
 #| label: tbl-summary
 #| tbl-cap: "Number of penguins and mean physical measurements by species and sex (training set)."
-summary_table = (
-    train_eda.groupby(["species", "sex"])
-    .agg(
-        count=("body_mass_g", "size"),
-        body_mass=("body_mass_g", "mean"),
-        flipper_length=("flipper_length_mm", "mean"),
-        bill_length=("bill_length_mm", "mean"),
-        bill_depth=("bill_depth_mm", "mean"),
-    )
-    .round(1)
-    .rename(columns={
-        "count": "Count",
-        "body_mass": "Body mass (g)",
-        "flipper_length": "Flipper length (mm)",
-        "bill_length": "Bill length (mm)",
-        "bill_depth": "Bill depth (mm)",
-    })
-)
-summary_table.index.names = ["Species", "Sex"]
-sex_order = sorted(train_eda["sex"].unique())
-summary_table
+pd.read_csv("../results/summary_table.csv", index_col=[0, 1])
 ```
 
 Within each species, males are on average heavier than females and tend to have longer flippers, longer bills, and deeper bills. The numbers of males and females are close to equal in every species, so a model that always guessed the same sex would be correct only about half of the time; this gives a baseline of roughly 50% accuracy for our models to beat. The table also shows that Gentoo penguins are much larger than Adélie and Chinstrap penguins, which supports our decision to build a separate model for each species.
 
 @fig-mass-box shows the distribution of body mass by sex within each species. In every species, the typical male is heavier than the typical female. However, the boxes overlap, meaning that some large females are heavier than some small males. Body mass alone therefore cannot perfectly separate the sexes.
 
-```{python}
-#| label: fig-mass-box
-#| fig-cap: "Body mass of female and male penguins in each species (training set). Males are heavier on average, but the ranges overlap."
-fig, ax = plt.subplots(figsize=(8, 4))
-sns.boxplot(
-    data=train_eda, x="species", y="body_mass_g", hue="sex",
-    order=species_list, hue_order=sex_order, ax=ax,
-)
-ax.set_xlabel("Species")
-ax.set_ylabel("Body mass (g)")
-ax.legend(title="Sex")
-plt.tight_layout()
-plt.show()
-```
+![Body mass of female and male penguins in each species (training set). Males are heavier on average, but the ranges overlap.](../results/mass_boxplot.png){#fig-mass-box}
 
 @fig-scatter shows that combining two measurements separates the sexes more clearly than one measurement on its own. When bill depth is plotted against body mass, males and females form fairly distinct groups within each species. This suggests that a model using all four measurements together should be able to predict sex well. It also motivates our choice of k-NN, which classifies a penguin based on the sex of the most similar penguins in the training data: if males and females form separate groups, a penguin's nearest neighbors are likely to share its sex.
 
-```{python}
-#| label: fig-scatter
-#| fig-cap: "Bill depth against body mass for each species, colored by sex (training set). Males and females form fairly distinct groups when two measurements are combined."
-g = sns.relplot(
-    data=train_eda, x="body_mass_g", y="bill_depth_mm", hue="sex",
-    col="species", col_order=species_list, hue_order=sex_order,
-    height=3.2, aspect=0.9, alpha=0.7,
-    facet_kws={"sharex": False, "sharey": False},
-)
-g.set_axis_labels("Body mass (g)", "Bill depth (mm)")
-g.set_titles("{col_name}")
-g.legend.set_title("Sex")
-plt.show()
-```
+![Bill depth against body mass for each species, colored by sex (training set). Males and females form fairly distinct groups when two measurements are combined.](../results/bill_depth_scatter.png){#fig-scatter}
 
 Finally, because body mass is measured in grams (values in the thousands) while the other measurements are in millimeters (values in the tens or hundreds), the features are on very different scales. Since k-NN classifies penguins using distances between their measurements, body mass would dominate those distances if left unscaled. This is why our modeling pipeline standardizes all four measurements before fitting the classifier.
 
 ### Model
 
-```{python}
-#Question: Can we predict a penguin's sex from its measurements (flipper length, bill length, bill depth, body mass) using k-NN
 
-pipe = make_pipeline(
-    SimpleImputer(strategy="median"),
-    StandardScaler(),
-    KNeighborsClassifier(),
-)
-param_grid = {"kneighborsclassifier__n_neighbors": range(1, 20, 2)}
-
-results = []
-
-for species in ["Adelie", "Chinstrap", "Gentoo"]:
-    #reuse the training/test split made in Methods
-    X_train, X_test, y_train, y_test = splits[species]
-
-    grid = GridSearchCV(pipe, param_grid=param_grid, cv=5, scoring="accuracy")
-    grid.fit(X_train, y_train)
-
-    best_k = grid.best_params_["kneighborsclassifier__n_neighbors"]
-    test_acc = grid.score(X_test, y_test)
-    y_pred = grid.predict(X_test)
-
-    results.append({"Species": species, "Best k": best_k, "CV Accuracy": round(grid.best_score_, 3), "Test Accuracy": round(test_acc, 3),
-                    "Correct": int((y_pred == y_test).sum()), "Test size": len(y_test)})
-
-    print(f"=== {species} (Best k={best_k}) ===")
-    print(classification_report(y_test, y_pred))
-```
 
 ```{python}
 #| label: tbl-results
 #| tbl-cap: "Selected number of neighbors, cross-validation (CV) accuracy, and test accuracy for each species."
-# Summary comparison table across all 3 species
-summary_df = pd.DataFrame(results)
-summary_df
+pd.read_csv("../results/model_results.csv")
 ```
 
 Cross-validation selected k = 9 for all three species. As summarized in @tbl-results, the final models correctly classified 32 of 37 Adélie penguins (86.5%), 16 of 17 Chinstrap penguins (94.1%), and 29 of 30 Gentoo penguins (96.7%) in the test set, well above the roughly 50% accuracy of always predicting the more common sex. Test accuracy was close to or slightly above cross-validation accuracy for Chinstrap and Gentoo penguins, but lower for Adélie penguins (86.5% compared with 94.5%), which may reflect the variability of a small test set. The precision and recall values are [similar / different] for the two sexes, which indicates that the models [do not / do] systematically favor one sex.
