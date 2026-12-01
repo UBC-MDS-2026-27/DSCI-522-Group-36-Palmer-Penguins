@@ -17,3 +17,8 @@ dependencies = [
 [tool.uv]
 # `uv add` writes an exact version (==)
 add-bounds = "exact"
+
+[dependency-groups]
+dev = [
+    "black==26.10.1",
+]
