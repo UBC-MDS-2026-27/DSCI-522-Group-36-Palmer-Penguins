@@ -42,15 +42,47 @@ Open Docker Desktop first, then, from the repository root, pull the pre-built an
 docker compose pull
 ```
 
-### 4. Render the report
-From the repository root, run the analysis inside the container:
+### 4. Run the analysis scripts
+
+The analysis is split into four scripts in the `scripts/` folder. Run them in the order below, because each script reads the files that the previous one saved. Each command is written on one line, so it works in any terminal on Mac, Windows and Linux.
+
+First, download the raw data and save it to `data/raw/penguins.csv` (you need an internet connection):
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/download_data.py --url https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv --write-to data/raw/penguins.csv
+```
+
+Next, validate and clean the data, and split each species into training and test sets. If the data fail a validation check, this script stops with an error:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/clean_split_data.py --raw-data data/raw/penguins.csv --data-to data/processed --seed 522
+```
+
+Then make the exploratory summary table and figures from the training data:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/eda.py --train-data data/processed/penguins_train.csv --results-to results
+```
+
+Finally, fit and evaluate a k-nearest neighbours model for each species:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/fit_evaluate_model.py --train-data data/processed/penguins_train.csv --test-data data/processed/penguins_test.csv --model-to results/models --results-to results --seed 522
+```
+
+To see what the arguments of a script mean, run it with `--help`.
+
+### 5. Render the report
+
+After all four scripts have finished, render the report. It shows the figures and tables saved in `results/`:
+
 ```bash
 docker compose run --rm analysis-env uv run quarto render analysis/penguins-analysis.qmd
 ```
 
-No manual data download is needed—rendering the Quarto report automatically downloads the raw dataset from the `palmerpenguins` repository into `data/raw/` and saves the cleaned and split datasets to `data/processed/`.
+The report is saved to `analysis/penguins-analysis.html` and `analysis/penguins-analysis.pdf`.
 
-### 5. How to stop the container 
+### 6. How to stop the container 
 Because the render command uses the `--rm` flag, the container stops and is removed automatically by itself as soon as the render finishes. *(If you start the container in the background with `docker compose up -d`, run `docker compose down` to stop and remove it.)*
 
 ## Contributing
