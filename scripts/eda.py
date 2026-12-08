@@ -6,11 +6,15 @@ penguins training data and saves them to the results folder.
 """
 
 import os
+import sys
 
 import click
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.make_summary_table import make_summary_table
 
 
 @click.command()
@@ -35,28 +39,9 @@ def main(train_data, results_to):
     sex_order = sorted(train_df["sex"].unique())
 
     # summary table: count and mean measurements by species and sex
-    summary_table = (
-        train_df.groupby(["species", "sex"])
-        .agg(
-            count=("body_mass_g", "size"),
-            body_mass=("body_mass_g", "mean"),
-            flipper_length=("flipper_length_mm", "mean"),
-            bill_length=("bill_length_mm", "mean"),
-            bill_depth=("bill_depth_mm", "mean"),
-        )
-        .round(1)
-        .rename(
-            columns={
-                "count": "Count",
-                "body_mass": "Body mass (g)",
-                "flipper_length": "Flipper length (mm)",
-                "bill_length": "Bill length (mm)",
-                "bill_depth": "Bill depth (mm)",
-            }
-        )
-    )
-    summary_table.index.names = ["Species", "Sex"]
+    summary_table = make_summary_table(train_df)
     summary_table.to_csv(os.path.join(results_to, "summary_table.csv"))
+
 
     # figure 1: body mass boxplot by species and sex
     fig, ax = plt.subplots(figsize=(8, 4))
