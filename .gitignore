@@ -16,3 +16,6 @@ __pycache__/
 *.toc
 
 # Generated data files (downloaded/created by code)
+
+/.quarto/
+**/*.quarto_ipynb
