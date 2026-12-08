@@ -1,4 +1,4 @@
-# Penguin Sex Prediction from Measurements
+# Palmer Penguins Sex Prediction from Measurements
 
 **DSCI 522, Group 36**
 
