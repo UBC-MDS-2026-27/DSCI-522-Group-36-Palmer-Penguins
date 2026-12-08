@@ -8,6 +8,7 @@ and saves the fitted models and a results table.
 
 import os
 import pickle
+import sys
 
 import click
 import numpy as np
@@ -17,6 +18,9 @@ from sklearn.model_selection import GridSearchCV
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.evaluate_model import evaluate_model
 
 
 @click.command()
@@ -84,15 +88,12 @@ def main(train_data, test_data, model_to, results_to, seed):
         with open(os.path.join(model_to, f"knn_{species.lower()}.pickle"), "wb") as f:
             pickle.dump(grid, f)
 
-        y_pred = grid.predict(X_test)
         results.append(
             {
                 "Species": species,
                 "Best k": grid.best_params_["kneighborsclassifier__n_neighbors"],
                 "CV Accuracy": round(grid.best_score_, 3),
-                "Test Accuracy": round(grid.score(X_test, y_test), 3),
-                "Correct": int((y_pred == y_test).sum()),
-                "Test size": len(y_test),
+                **evaluate_model(grid, X_test, y_test),
             }
         )
 

@@ -85,6 +85,16 @@ The report is saved to `analysis/penguins-analysis.html` and `analysis/penguins-
 ### 6. How to stop the container 
 Because the render command uses the `--rm` flag, the container stops and is removed automatically by itself as soon as the render finishes. *(If you start the container in the background with `docker compose up -d`, run `docker compose down` to stop and remove it.)*
 
+### 7. Running the Tests
+
+The functions in `src/` are tested with `pytest`. From the repository root, run:
+
+```bash
+docker compose run --rm analysis-env uv run python -m pytest
+```
+
+Use `python -m pytest` instead of plain `pytest`, because it lets the tests find the `src` folder.
+
 ## Contributing
 
 Want to make changes to the project? Please see [CONTRIBUTING.md](CONTRIBUTING.md) for instructions on setting up your development environment and submitting changes.
