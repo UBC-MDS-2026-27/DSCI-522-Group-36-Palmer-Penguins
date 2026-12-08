@@ -8,15 +8,14 @@ and saves the fitted models and a results table.
 
 import os
 import pickle
+import sys
 
 import click
 import numpy as np
 import pandas as pd
-from sklearn.impute import SimpleImputer
-from sklearn.model_selection import GridSearchCV
-from sklearn.neighbors import KNeighborsClassifier
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.tune_knn import tune_knn
 
 
 @click.command()
@@ -63,13 +62,6 @@ def main(train_data, test_data, model_to, results_to, seed):
     target = "sex"
     species_list = ["Adelie", "Chinstrap", "Gentoo"]
 
-    pipe = make_pipeline(
-        SimpleImputer(strategy="median"),
-        StandardScaler(),
-        KNeighborsClassifier(),
-    )
-    param_grid = {"kneighborsclassifier__n_neighbors": range(1, 20, 2)}
-
     results = []
     for species in species_list:
         train_sp = train_df[train_df["species"] == species]
@@ -77,8 +69,7 @@ def main(train_data, test_data, model_to, results_to, seed):
         X_train, y_train = train_sp[features], train_sp[target]
         X_test, y_test = test_sp[features], test_sp[target]
 
-        grid = GridSearchCV(pipe, param_grid=param_grid, cv=5, scoring="accuracy")
-        grid.fit(X_train, y_train)
+        grid = tune_knn(X_train, y_train, k_values=range(1, 20, 2), cv=5)
 
         # save the fitted model
         with open(os.path.join(model_to, f"knn_{species.lower()}.pickle"), "wb") as f:
