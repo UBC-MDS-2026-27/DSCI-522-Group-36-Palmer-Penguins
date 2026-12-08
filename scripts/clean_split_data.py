@@ -15,7 +15,10 @@ import click
 import numpy as np
 import pandas as pd
 import pandera.pandas as pa
-from sklearn.model_selection import train_test_split
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.grouped_train_test_split import grouped_train_test_split
 
 FEATURES = ["flipper_length_mm", "bill_length_mm", "bill_depth_mm", "body_mass_g"]
 TARGET = "sex"
@@ -186,21 +189,9 @@ def main(raw_data, data_to, seed):
 
     # split each species into train (75%) and test (25%), keeping the
     # same male/female balance in both (stratify)
-    train_frames, test_frames = [], []
-    for sp in SPECIES_LIST:
-        sub = df_clean[df_clean["species"] == sp]
-        X_train, X_test, y_train, y_test = train_test_split(
-            sub[FEATURES],
-            sub[TARGET],
-            test_size=0.25,
-            stratify=sub[TARGET],
-            random_state=seed,
-        )
-        train_frames.append(X_train.assign(sex=y_train, species=sp))
-        test_frames.append(X_test.assign(sex=y_test, species=sp))
-
-    train_df = pd.concat(train_frames, ignore_index=True)
-    test_df = pd.concat(test_frames, ignore_index=True)
+    train_df, test_df = grouped_train_test_split(
+        df_clean, group_col="species", target_col=TARGET, test_size=0.25, seed=seed
+    )
 
     # validate the training data only (correlation checks), before saving anything
     train_schema.validate(train_df)
