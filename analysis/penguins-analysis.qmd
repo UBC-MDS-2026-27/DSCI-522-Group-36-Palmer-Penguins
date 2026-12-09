@@ -4,7 +4,7 @@ author: "DSCI 522 Group 36"
 format:
   html:
     toc: true
-    embed-resources: true
+    citeproc: true
     format-links:
       - html
       - text: PDF
@@ -12,6 +12,8 @@ format:
         icon: file-pdf
   typst:
     toc: true
+    citeproc: true
+bibliography: references.bib
 execute:
   echo: true
   warning: false
@@ -24,17 +26,17 @@ In this project, we investigate whether the biological sex (male or female) of a
 On the held-out test sets, our models correctly classified 32 of 37 Adélie penguins (86.5%), 16 of 17 Chinstrap penguins (94.1%), and 29 of 30 Gentoo penguins (96.7%), well above the roughly 50% accuracy of always predicting the more common sex. These results show that sexual dimorphism in body size is strong enough to classify penguin sex reliably without genetic testing. However, because some males and females overlap in size and our test sets are small, particularly for Chinstrap penguins, we recommend using the model as a quick first estimate in the field, with DNA testing reserved for birds whose predicted sex is uncertain. 
 
 ## Introduction 
-Determining the biological sex of seabirds is essential for ecological monitoring and population modeling, as males and females often exhibit different behaviors, survival rates, and energetic demands during breeding seasons (Williams, 1995; Gorman et al., 2014). 
-However, many penguin species are considered sexually monomorphic to the human eye, meaning males and females share identical plumage patterns and cannot be reliably distinguished visually in the field (Gorman et al., 2014). 
+Determining the biological sex of seabirds is essential for ecological monitoring and population modeling, as males and females often exhibit different behaviors, survival rates, and energetic demands during breeding seasons [@williams1995penguins; @gorman2014ecological]. 
+However, many penguin species are considered sexually monomorphic to the human eye, meaning males and females share identical plumage patterns and cannot be reliably distinguished visually in the field [@gorman2014ecological]. 
 
 Currently, the most reliable way to determine a penguin’s sex is through molecular testing, which requires collecting blood or feather samples, storing them in remote field conditions, and sending them to a laboratory for analysis. This process can take weeks, adds cost, and requires additional handling that can stress the birds. Observing breeding behavior can also reveal sex, but only during certain parts of the breeding season and only after long periods of observation. As a result, researchers often have to wait or rely on incomplete information when studying how males and females differ in their foraging, survival, or response to environmental change. This matters especially in Antarctica, where rapid warming along the Antarctic Peninsula may affect males and females differently, and where accurate sex ratios are needed to judge the health of breeding populations. If external body measurements can accurately predict sex, field researchers can rapidly classify individuals using simple, non-invasive calipers and scales. In this report, we ask: **Can we accurately predict the sex (male or female) of Adélie, Chinstrap, and Gentoo penguins from their bill length, bill depth, flipper length, and body mass using species-specific k-Nearest Neighbors (k-NN) classification models?**
 
-We use the Palmer Archipelago (Antarctica) penguin dataset originally collected by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) program (Gorman et al., 2014), and curated for data science by Horst et al. (2020). Each row in the dataset represents an individual adult penguin observed on one of three islands (Biscoe, Dream, or Torgersen) between 2007 and 2009. From the available variables, we use species (Adélie, Chinstrap, or Gentoo) to stratify our models, four continuous physical predictors (bill length and bill depth in millimeters, flipper length in millimeters, and body mass in grams), and our binary target variable, biological sex, which takes the values female or male. This dataset is well suited to our question because sex was recorded for almost every penguin, and all four measurements were taken on the same individuals. Of the 344 penguins in the dataset, 333 have both a recorded sex and complete measurements, giving us labeled examples from which a model can learn the relationship between body size and sex.
+We use the Palmer Archipelago (Antarctica) penguin dataset originally collected by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) program [@gorman2014ecological], and curated for data science by @horst2020palmerpenguins. Each row in the dataset represents an individual adult penguin observed on one of three islands (Biscoe, Dream, or Torgersen) between 2007 and 2009. From the available variables, we use species (Adélie, Chinstrap, or Gentoo) to stratify our models, four continuous physical predictors (bill length and bill depth in millimeters, flipper length in millimeters, and body mass in grams), and our binary target variable, biological sex, which takes the values female or male. This dataset is well suited to our question because sex was recorded for almost every penguin, and all four measurements were taken on the same individuals. Of the 344 penguins in the dataset, 333 have both a recorded sex and complete measurements, giving us labeled examples from which a model can learn the relationship between body size and sex.
 
 ## Methods
 
 ### Data
-The data were collected by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) program between 2007 and 2009 (Gorman et al., 2014), and curated for data science as the palmerpenguins data set (Horst et al., 2020), which can be found [here](https://allisonhorst.github.io/palmerpenguins/). To ensure full reproducibility, our analysis downloads the data directly from the palmerpenguins repository and saves an unmodified copy to `data/raw/`. Observations without a recorded sex cannot be used for supervised training or evaluation, so we removed the missing rows, along with the two penguins that are missing all body measurements. This leaves 333 penguins, and we save the cleaned data to `data/processed/`.
+The data were collected by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) program between 2007 and 2009 [@gorman2014ecological], and curated for data science as the palmerpenguins data set [@horst2020palmerpenguins], which can be found [here](https://allisonhorst.github.io/palmerpenguins/). To ensure full reproducibility, our analysis downloads the data directly from the palmerpenguins repository and saves an unmodified copy to `data/raw/`. Observations without a recorded sex cannot be used for supervised training or evaluation, so we removed the missing rows, along with the two penguins that are missing all body measurements. This leaves 333 penguins, and we save the cleaned data to `data/processed/`.
 
 ```{python}
 import pandas as pd
@@ -45,9 +47,9 @@ To uphold the golden rule of machine learning—ensuring that test observations 
 
 
 
-We used a k-Nearest Neighbors (k-NN) classifier for each species (Cover & Hart, 1967), which predicts a penguin's sex as the most common sex among the k training penguins with the most similar measurements. This suits our question because males and females form fairly distinct groups when their measurements are combined, and k-NN is simple to explain to field researchers. Because k-NN relies on distances, all four measurements were standardized (with median imputation as a safeguard against missing values) inside a pipeline, so these steps were learned from the training data only. We chose k using 5-fold cross-validation on the training set, trying odd values from 1 to 19, and used the test set only once, to evaluate the final models.
+We used a k-Nearest Neighbors (k-NN) classifier for each species [@cover1967], which predicts a penguin's sex as the most common sex among the k training penguins with the most similar measurements. This suits our question because males and females form fairly distinct groups when their measurements are combined, and k-NN is simple to explain to field researchers. Because k-NN relies on distances, all four measurements were standardized (with median imputation as a safeguard against missing values) inside a pipeline, so these steps were learned from the training data only. We chose k using 5-fold cross-validation on the training set, trying odd values from 1 to 19, and used the test set only once, to evaluate the final models.
 
-We evaluated the models using accuracy, the proportion of penguins whose sex is predicted correctly. Accuracy is appropriate because males and females are roughly balanced within each species and both types of error are equally costly; we compare it with a baseline of about 50%, the accuracy of always predicting the more common sex, and also report precision and recall for each sex. The analysis was performed in Python (Van Rossum & Drake, 2009) using requests (Reitz, 2011), pandas (McKinney, 2010), scikit-learn (Pedregosa et al., 2011), Matplotlib (Hunter, 2007), and seaborn (Waskom, 2021); the code is available at https://github.com/UBC-MDS-2026-27/DSCI-522-Group-36-Palmer-Penguins.
+We evaluated the models using accuracy, the proportion of penguins whose sex is predicted correctly. Accuracy is appropriate because males and females are roughly balanced within each species and both types of error are equally costly; we compare it with a baseline of about 50%, the accuracy of always predicting the more common sex, and also report precision and recall for each sex. The analysis was performed in Python [@van2009python] using requests [@reitz2011requests], pandas [@mckinney2010data], scikit-learn [@pedregosa2011scikit], Matplotlib [@hunter2007matplotlib], and seaborn [@waskom2021seaborn]; the code is available at https://github.com/UBC-MDS-2026-27/DSCI-522-Group-36-Palmer-Penguins.
 
 ## Results
 ### Exploratory Analysis
@@ -95,22 +97,3 @@ The broader impact of this approach lies in making wildlife demographic monitori
 For future work, it would be interesting to test if we can still predict sex accurately without using body mass, since weight changes so much across seasons—for example, by using bill shape ratios or island location instead. Researchers could also compare k-Nearest Neighbors with models like logistic regression to get probability scores, which would help biologists see when a prediction is uncertain and needs a DNA test to be sure.
 
 ## References
-Cover, T., & Hart, P. (1967). Nearest neighbor pattern classification. *IEEE Transactions on Information Theory*, 13(1), 21–27. https://doi.org/10.1109/TIT.1967.1053964
-
-Gorman, K. B., Williams, T. D., & Fraser, W. R. (2014). Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus *Pygoscelis*). *PLoS ONE*, 9(3), e90081. https://doi.org/10.1371/journal.pone.0090081
-
-Horst, A. M., Hill, A. P., & Gorman, K. B. (2020). *palmerpenguins: Palmer Archipelago (Antarctica) penguin data* (R package version 0.1.0). https://allisonhorst.github.io/palmerpenguins/
-
-Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering*, 9(3), 90–95. https://doi.org/10.1109/MCSE.2007.55
-
-McKinney, W. (2010). Data structures for statistical computing in Python. In *Proceedings of the 9th Python in Science Conference* (pp. 56–61). https://doi.org/10.25080/Majora-92bf1922-00a
-
-Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., & Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830.
-
-Reitz, K. (2011). Requests: HTTP for humans. https://requests.readthedocs.io/
-
-Van Rossum, G., & Drake, F. L. (2009). *Python 3 reference manual*. CreateSpace.
-
-Waskom, M. L. (2021). seaborn: Statistical data visualization. *Journal of Open Source Software*, 6(60), 3021. https://doi.org/10.21105/joss.03021
-
-Williams, T. D. (1995). *The penguins: Spheniscidae*. Oxford University Press.
