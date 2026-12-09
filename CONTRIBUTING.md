@@ -4,6 +4,19 @@ Thank you for your interest in contributing to our Palmer Penguins analysis! We 
 
 Please read our [Code of Conduct](CODE_OF_CONDUCT.md) before contributing.
 
+## Getting Help
+If you have a question or get stuck while using this project:
+
+1. **Check the documentation first.** The [README](README.md) explains how to set up and run the analysis, and the [Troubleshooting the connection](#troubleshooting-the-connection) section below covers common Docker and SSH problems.
+2. **Search existing issues**, including closed ones, in case your question has already been answered: [all issues](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-36-Palmer-Penguins/issues?q=is%3Aissue).
+3. **If not, [open a new issue](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-36-Palmer-Penguins/issues/new)** and add the `question` label. Please include:
+   - what you were trying to do
+   - the exact command you ran
+   - the full error message
+   - your operating system
+4. **Who responds:** a member of the project team (listed in the [README](README.md)) will reply. Team members can also ask questions in our team Slack channel.
+
+
 ## Reporting a Bug
 If you find a bug (for example, the report does not render or any result looks wrong), please [open an issue](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-36-Palmer-Penguins/issues) and include:
 - A short, descriptive title
