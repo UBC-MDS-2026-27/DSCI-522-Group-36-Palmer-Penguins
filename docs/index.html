@@ -59,7 +59,26 @@ div.sourceCode
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-</style>
+
+div.csl-bib-body { }
+div.csl-entry {
+clear: both;
+}
+.hanging-indent div.csl-entry {
+margin-left:2em;
+text-indent:-2em;
+}
+div.csl-left-margin {
+min-width:2em;
+float:left;
+}
+div.csl-right-inline {
+margin-left:2em;
+padding-left:1em;
+}
+div.csl-indent {
+margin-left: 2em;
+}</style>
 
 
 <script>/*! jQuery v3.5.1 | (c) JS Foundation and other contributors | jquery.org/license */
@@ -2279,24 +2298,25 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 </section>
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Determining the biological sex of seabirds is essential for ecological monitoring and population modeling, as males and females often exhibit different behaviors, survival rates, and energetic demands during breeding seasons (Williams, 1995; Gorman et al., 2014). However, many penguin species are considered sexually monomorphic to the human eye, meaning males and females share identical plumage patterns and cannot be reliably distinguished visually in the field (Gorman et al., 2014).</p>
+<p>Determining the biological sex of seabirds is essential for ecological monitoring and population modeling, as males and females often exhibit different behaviors, survival rates, and energetic demands during breeding seasons <span class="citation" data-cites="williams1995penguins gorman2014ecological">(<a href="#ref-williams1995penguins" role="doc-biblioref">Williams 1995</a>; <a href="#ref-gorman2014ecological" role="doc-biblioref">Gorman et al. 2014</a>)</span>. However, many penguin species are considered sexually monomorphic to the human eye, meaning males and females share identical plumage patterns and cannot be reliably distinguished visually in the field <span class="citation" data-cites="gorman2014ecological">(<a href="#ref-gorman2014ecological" role="doc-biblioref">Gorman et al. 2014</a>)</span>.</p>
 <p>Currently, the most reliable way to determine a penguin’s sex is through molecular testing, which requires collecting blood or feather samples, storing them in remote field conditions, and sending them to a laboratory for analysis. This process can take weeks, adds cost, and requires additional handling that can stress the birds. Observing breeding behavior can also reveal sex, but only during certain parts of the breeding season and only after long periods of observation. As a result, researchers often have to wait or rely on incomplete information when studying how males and females differ in their foraging, survival, or response to environmental change. This matters especially in Antarctica, where rapid warming along the Antarctic Peninsula may affect males and females differently, and where accurate sex ratios are needed to judge the health of breeding populations. If external body measurements can accurately predict sex, field researchers can rapidly classify individuals using simple, non-invasive calipers and scales. In this report, we ask: <strong>Can we accurately predict the sex (male or female) of Adélie, Chinstrap, and Gentoo penguins from their bill length, bill depth, flipper length, and body mass using species-specific k-Nearest Neighbors (k-NN) classification models?</strong></p>
-<p>We use the Palmer Archipelago (Antarctica) penguin dataset originally collected by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) program (Gorman et al., 2014), and curated for data science by Horst et al. (2020). Each row in the dataset represents an individual adult penguin observed on one of three islands (Biscoe, Dream, or Torgersen) between 2007 and 2009. From the available variables, we use species (Adélie, Chinstrap, or Gentoo) to stratify our models, four continuous physical predictors (bill length and bill depth in millimeters, flipper length in millimeters, and body mass in grams), and our binary target variable, biological sex, which takes the values female or male. This dataset is well suited to our question because sex was recorded for almost every penguin, and all four measurements were taken on the same individuals. Of the 344 penguins in the dataset, 333 have both a recorded sex and complete measurements, giving us labeled examples from which a model can learn the relationship between body size and sex.</p>
+<p>We use the Palmer Archipelago (Antarctica) penguin dataset originally collected by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) program <span class="citation" data-cites="gorman2014ecological">(<a href="#ref-gorman2014ecological" role="doc-biblioref">Gorman et al. 2014</a>)</span>, and curated for data science by <span class="citation" data-cites="horst2020palmerpenguins">Horst et al. (<a href="#ref-horst2020palmerpenguins" role="doc-biblioref">2020</a>)</span>. Each row in the dataset represents an individual adult penguin observed on one of three islands (Biscoe, Dream, or Torgersen) between 2007 and 2009. From the available variables, we use species (Adélie, Chinstrap, or Gentoo) to stratify our models, four continuous physical predictors (bill length and bill depth in millimeters, flipper length in millimeters, and body mass in grams), and our binary target variable, biological sex, which takes the values female or male. This dataset is well suited to our question because sex was recorded for almost every penguin, and all four measurements were taken on the same individuals. Of the 344 penguins in the dataset, 333 have both a recorded sex and complete measurements, giving us labeled examples from which a model can learn the relationship between body size and sex.</p>
 </section>
 <section id="methods" class="level2">
 <h2 class="anchored" data-anchor-id="methods">Methods</h2>
 <section id="data" class="level3">
 <h3 class="anchored" data-anchor-id="data">Data</h3>
-<p>The data were collected by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) program between 2007 and 2009 (Gorman et al., 2014), and curated for data science as the palmerpenguins data set (Horst et al., 2020), which can be found <a href="https://allisonhorst.github.io/palmerpenguins/">here</a>. To ensure full reproducibility, our analysis downloads the data directly from the palmerpenguins repository and saves an unmodified copy to <code>data/raw/</code>. Observations without a recorded sex cannot be used for supervised training or evaluation, so we removed the missing rows, along with the two penguins that are missing all body measurements. This leaves 333 penguins, and we save the cleaned data to <code>data/processed/</code>.</p>
-<div id="fc59d554" class="cell" data-execution_count="1">
+<p>The data were collected by Dr. Kristen Gorman and the Palmer Station Long Term Ecological Research (LTER) program between 2007 and 2009 <span class="citation" data-cites="gorman2014ecological">(<a href="#ref-gorman2014ecological" role="doc-biblioref">Gorman et al. 2014</a>)</span>, and curated for data science as the palmerpenguins data set <span class="citation" data-cites="horst2020palmerpenguins">(<a href="#ref-horst2020palmerpenguins" role="doc-biblioref">Horst et al. 2020</a>)</span>, which can be found <a href="https://allisonhorst.github.io/palmerpenguins/">here</a>. To ensure full reproducibility, our analysis downloads the data directly from the palmerpenguins repository and saves an unmodified copy to <code>data/raw/</code>. Observations without a recorded sex cannot be used for supervised training or evaluation, so we removed the missing rows, along with the two penguins that are missing all body measurements. This leaves 333 penguins, and we save the cleaned data to <code>data/processed/</code>.</p>
+<div id="30c2e3e8" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="analysis" class="level3">
 <h3 class="anchored" data-anchor-id="analysis">Analysis</h3>
 <p>To uphold the golden rule of machine learning—ensuring that test observations never influence exploratory decisions, feature scaling, or hyperparameter selection— we split the cleaned dataset into training (75%) and test (25%) subsets prior to performing any exploratory data analysis or preprocessing. Because body size differs substantially across penguin species (for instance, a female Gentoo penguin is typically heavier than a male Adelie penguin), we partition the data separately for each species using stratified random sampling to preserve equal proportions of males and females in both sets. The split data is saved in the processed folder as well with the cleaned data.</p>
-<p>We used a k-Nearest Neighbors (k-NN) classifier for each species (Cover &amp; Hart, 1967), which predicts a penguin’s sex as the most common sex among the k training penguins with the most similar measurements. This suits our question because males and females form fairly distinct groups when their measurements are combined, and k-NN is simple to explain to field researchers. Because k-NN relies on distances, all four measurements were standardized (with median imputation as a safeguard against missing values) inside a pipeline, so these steps were learned from the training data only. We chose k using 5-fold cross-validation on the training set, trying odd values from 1 to 19, and used the test set only once, to evaluate the final models.</p>
-<p>We evaluated the models using accuracy, the proportion of penguins whose sex is predicted correctly. Accuracy is appropriate because males and females are roughly balanced within each species and both types of error are equally costly; we compare it with a baseline of about 50%, the accuracy of always predicting the more common sex, and also report precision and recall for each sex. The analysis was performed in Python (Van Rossum &amp; Drake, 2009) using requests (Reitz, 2011), pandas (McKinney, 2010), scikit-learn (Pedregosa et al., 2011), Matplotlib (Hunter, 2007), and seaborn (Waskom, 2021); the code is available at https://github.com/UBC-MDS-2026-27/DSCI-522-Group-36-Palmer-Penguins.</p>
+<p>We used a k-Nearest Neighbors (k-NN) classifier for each species <span class="citation" data-cites="cover1967">(<a href="#ref-cover1967" role="doc-biblioref">Cover and Hart 1967</a>)</span>, which predicts a penguin’s sex as the most common sex among the k training penguins with the most similar measurements. This suits our question because males and females form fairly distinct groups when their measurements are combined, and k-NN is simple to explain to field researchers. Because k-NN relies on distances, all four measurements were standardized (with median imputation as a safeguard against missing values) inside a pipeline, so these steps were learned from the training data only.</p>
+<p>We chose k using 5-fold cross-validation on the training set and used the test set only once, to evaluate the final models. We tried only odd values of k because each model predicts one of two classes (female or male), so an odd number of neighbours means the majority vote can never be tied; species is not predicted, since each species has its own model. We used 5 folds because the training sets are small (51 Chinstrap, 89 Gentoo and 109 Adélie penguins), so 5 folds still leaves about 10 to 22 penguins of both sexes in each validation fold, whereas 10-fold or leave-one-out cross-validation would give very small, noisy validation folds for Chinstrap penguins. We searched k from 1 to 19 because, with about 40 Chinstrap penguins in each cross-validation training fold (roughly 20 of each sex), larger values of k would average over most of one sex and lose the local structure k-NN relies on; the selected k of 9 lies well inside this range, so a wider search was not needed.</p>
+<p>We evaluated the models using accuracy, the proportion of penguins whose sex is predicted correctly. Accuracy is appropriate because males and females are roughly balanced within each species and both types of error are equally costly; we compare it with a baseline of about 50%, the accuracy of always predicting the more common sex, and also report precision and recall for each sex. The analysis was performed in Python <span class="citation" data-cites="van2009python">(<a href="#ref-van2009python" role="doc-biblioref">Van Rossum and Drake 2009</a>)</span> using requests <span class="citation" data-cites="reitz2011requests">(<a href="#ref-reitz2011requests" role="doc-biblioref">Reitz 2011</a>)</span>, pandas <span class="citation" data-cites="mckinney2010data">(<a href="#ref-mckinney2010data" role="doc-biblioref">McKinney 2010</a>)</span>, scikit-learn <span class="citation" data-cites="pedregosa2011scikit">(<a href="#ref-pedregosa2011scikit" role="doc-biblioref"><span class="nocase">Pedregosa et al.</span> 2011</a>)</span>, Matplotlib <span class="citation" data-cites="hunter2007matplotlib">(<a href="#ref-hunter2007matplotlib" role="doc-biblioref">Hunter 2007</a>)</span>, and seaborn <span class="citation" data-cites="waskom2021seaborn">(<a href="#ref-waskom2021seaborn" role="doc-biblioref">Waskom 2021</a>)</span>; the code is available at https://github.com/UBC-MDS-2026-27/DSCI-522-Group-36-Palmer-Penguins.</p>
 </section>
 </section>
 <section id="results" class="level2">
@@ -2497,21 +2517,43 @@ Table 2: Selected number of neighbors, cross-validation (CV) accuracy, and test
 <p>The broader impact of this approach lies in making wildlife demographic monitoring faster, cheaper, and less invasive. Accurate sex ratios are critical for estimating breeding population viability and detecting sex-biased mortality from climate change or fisheries interactions.</p>
 <p>For future work, it would be interesting to test if we can still predict sex accurately without using body mass, since weight changes so much across seasons—for example, by using bill shape ratios or island location instead. Researchers could also compare k-Nearest Neighbors with models like logistic regression to get probability scores, which would help biologists see when a prediction is uncertain and needs a DNA test to be sure.</p>
 </section>
-<section id="references" class="level2">
-<h2 class="anchored" data-anchor-id="references">References</h2>
-<p>Cover, T., &amp; Hart, P. (1967). Nearest neighbor pattern classification. <em>IEEE Transactions on Information Theory</em>, 13(1), 21–27. https://doi.org/10.1109/TIT.1967.1053964</p>
-<p>Gorman, K. B., Williams, T. D., &amp; Fraser, W. R. (2014). Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus <em>Pygoscelis</em>). <em>PLoS ONE</em>, 9(3), e90081. https://doi.org/10.1371/journal.pone.0090081</p>
-<p>Horst, A. M., Hill, A. P., &amp; Gorman, K. B. (2020). <em>palmerpenguins: Palmer Archipelago (Antarctica) penguin data</em> (R package version 0.1.0). https://allisonhorst.github.io/palmerpenguins/</p>
-<p>Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. <em>Computing in Science &amp; Engineering</em>, 9(3), 90–95. https://doi.org/10.1109/MCSE.2007.55</p>
-<p>McKinney, W. (2010). Data structures for statistical computing in Python. In <em>Proceedings of the 9th Python in Science Conference</em> (pp. 56–61). https://doi.org/10.25080/Majora-92bf1922-00a</p>
-<p>Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., &amp; Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. <em>Journal of Machine Learning Research</em>, 12, 2825–2830.</p>
-<p>Reitz, K. (2011). Requests: HTTP for humans. https://requests.readthedocs.io/</p>
-<p>Van Rossum, G., &amp; Drake, F. L. (2009). <em>Python 3 reference manual</em>. CreateSpace.</p>
-<p>Waskom, M. L. (2021). seaborn: Statistical data visualization. <em>Journal of Open Source Software</em>, 6(60), 3021. https://doi.org/10.21105/joss.03021</p>
-<p>Williams, T. D. (1995). <em>The penguins: Spheniscidae</em>. Oxford University Press.</p>
+<section id="references" class="level2 unnumbered">
+
+
 </section>
 
-</main>
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-cover1967" class="csl-entry" role="listitem">
+Cover, Thomas, and Peter Hart. 1967. <span>“Nearest Neighbor Pattern Classification.”</span> <em>IEEE Transactions on Information Theory</em> 13 (1): 21–27. <a href="https://doi.org/10.1109/TIT.1967.1053964">https://doi.org/10.1109/TIT.1967.1053964</a>.
+</div>
+<div id="ref-gorman2014ecological" class="csl-entry" role="listitem">
+Gorman, Kristen B, Tony D Williams, and William R Fraser. 2014. <span>“Ecological Sexual Dimorphism and Environmental Variability Within a Community of Antarctic Penguins (Genus Pygoscelis).”</span> <em>PloS One</em> 9 (3): e90081.
+</div>
+<div id="ref-horst2020palmerpenguins" class="csl-entry" role="listitem">
+Horst, Allison Marie, Alison Presmanes Hill, and Kristen B Gorman. 2020. <em>Palmerpenguins: Palmer Archipelago (Antarctica) Penguin Data</em>. <a href="https://allisonhorst.github.io/palmerpenguins/">https://allisonhorst.github.io/palmerpenguins/</a>.
+</div>
+<div id="ref-hunter2007matplotlib" class="csl-entry" role="listitem">
+Hunter, J. D. 2007. <span>“Matplotlib: A 2D Graphics Environment.”</span> <em>Computing in Science &amp; Engineering</em> 9 (3): 90–95. <a href="https://doi.org/10.1109/MCSE.2007.55">https://doi.org/10.1109/MCSE.2007.55</a>.
+</div>
+<div id="ref-mckinney2010data" class="csl-entry" role="listitem">
+McKinney, Wes. 2010. <span>“Data Structures for Statistical Computing in Python.”</span> <em>Proceedings of the 9th Python in Science Conference</em>, 56–61. <a href="https://doi.org/10.25080/Majora-92bf1922-00a">https://doi.org/10.25080/Majora-92bf1922-00a</a>.
+</div>
+<div id="ref-pedregosa2011scikit" class="csl-entry" role="listitem">
+<span class="nocase">Pedregosa, F, G Varoquaux, A Gramfort, et al.</span> 2011. <span>“Scikit-Learn: Machine Learning in Python.”</span> <em>Journal of Machine Learning Research</em> 12: 2825–30.
+</div>
+<div id="ref-reitz2011requests" class="csl-entry" role="listitem">
+Reitz, Kenneth. 2011. <em>Requests: HTTP for Humans</em>. <a href="https://requests.readthedocs.io/">https://requests.readthedocs.io/</a>.
+</div>
+<div id="ref-van2009python" class="csl-entry" role="listitem">
+Van Rossum, Guido, and Fred L Drake. 2009. <em>Python 3 Reference Manual</em>. CreateSpace.
+</div>
+<div id="ref-waskom2021seaborn" class="csl-entry" role="listitem">
+Waskom, Michael L. 2021. <span>“Seaborn: Statistical Data Visualization.”</span> <em>Journal of Open Source Software</em> 6 (60): 3021.
+</div>
+<div id="ref-williams1995penguins" class="csl-entry" role="listitem">
+Williams, Tony D. 1995. <em>The Penguins: Spheniscidae</em>. Oxford University Press.
+</div>
+</div></section></div></main>
 <!-- /main column -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
