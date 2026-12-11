@@ -142,6 +142,6 @@ Fourth, we removed the 11 penguins without a recorded sex; if sex was harder to 
 
 The broader impact of this approach lies in making wildlife demographic monitoring faster, cheaper, and less invasive. Accurate sex ratios are critical for estimating breeding population viability and detecting sex-biased mortality from climate change or fisheries interactions. 
 
-For future work, it would be interesting to test if we can still predict sex accurately without using body mass, since weight changes so much across seasons—for example, by using bill shape ratios or island location instead. Researchers could also compare k-Nearest Neighbors with models like logistic regression to get probability scores, which would help biologists see when a prediction is uncertain and needs a DNA test to be sure.
+For future work, it would be interesting to test if we can still predict sex accurately without using body mass, since weight changes so much across seasons—for example, by using bill shape ratios or island location instead. k-Nearest Neighbors can also give probability estimates: the share of a penguin's k nearest neighbors that are male (for example, 5 of 9) can be read as how confident the model is. Predictions close to 50% could be flagged as uncertain and sent for DNA testing. Researchers could also compare k-Nearest Neighbors with models like logistic regression, which gives smoother probability scores.
 
 ## References
