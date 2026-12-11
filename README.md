@@ -82,6 +82,16 @@ docker compose run --rm analysis-env uv run quarto render analysis/penguins-anal
 
 The report is saved to `analysis/penguins-analysis.html` and `analysis/penguins-analysis.pdf`.
 
+To open the rendered report, run the command for your operating system from the root of the repository. Run it in your normal terminal, not inside the container:
+
+```bash
+open analysis/penguins-analysis.html        # macOS
+start analysis/penguins-analysis.html       # Windows (PowerShell or Command Prompt)
+xdg-open analysis/penguins-analysis.html    # Linux
+```
+
+You can open the PDF the same way by replacing `.html` with `.pdf`, or double-click either file in your file browser.
+
 ### 6. How to stop the container 
 Because the render command uses the `--rm` flag, the container stops and is removed automatically by itself as soon as the render finishes. *(If you start the container in the background with `docker compose up -d`, run `docker compose down` to stop and remove it.)*
 
