@@ -11,8 +11,8 @@ import pickle
 import sys
 
 import click
-import numpy as np
 import pandas as pd
+from sklearn.model_selection import StratifiedKFold
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from src.tune_knn import tune_knn
@@ -50,11 +50,10 @@ from src.evaluate_model import evaluate_model
     "--seed",
     type=int,
     default=522,
-    help="Random seed so cross-validation gives the same result every run.",
+    help="Random seed for shuffling the cross-validation folds, so the folds (and the chosen k) are the same every run.",
 )
 def main(train_data, test_data, model_to, results_to, seed):
     """Fit and evaluate a k-NN model per species and save models and results."""
-    np.random.seed(seed)
     os.makedirs(model_to, exist_ok=True)
     os.makedirs(results_to, exist_ok=True)
 
@@ -65,6 +64,9 @@ def main(train_data, test_data, model_to, results_to, seed):
     target = "sex"
     species_list = ["Adelie", "Chinstrap", "Gentoo"]
 
+    # shuffle the rows before making the 5 folds, so the seed changes the folds
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+
     results = []
     for species in species_list:
         train_sp = train_df[train_df["species"] == species]
@@ -72,7 +74,7 @@ def main(train_data, test_data, model_to, results_to, seed):
         X_train, y_train = train_sp[features], train_sp[target]
         X_test, y_test = test_sp[features], test_sp[target]
 
-        grid = tune_knn(X_train, y_train, k_values=range(1, 20, 2), cv=5)
+        grid = tune_knn(X_train, y_train, k_values=range(1, 20, 2), cv=cv)
 
         # save the fitted model
         with open(os.path.join(model_to, f"knn_{species.lower()}.pickle"), "wb") as f:
