@@ -1,6 +1,6 @@
 ---
 title: "Predicting Palmer Penguin Sex from Physical Measurements"
-author: "DSCI 522 Group 36"
+author: "DSCI 522 Group 36: Eniola Oladimeji, Rachel Yan, Lareina Lyu and David Zhang"
 format:
   html:
     toc: true
