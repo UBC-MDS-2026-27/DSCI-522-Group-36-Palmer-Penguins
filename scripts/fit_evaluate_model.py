@@ -64,8 +64,7 @@ def main(train_data, test_data, model_to, results_to, seed):
     target = "sex"
     species_list = ["Adelie", "Chinstrap", "Gentoo"]
 
-    # shuffle the rows before making the 5 folds, so the seed changes the folds
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+
 
     results = []
     for species in species_list:
@@ -74,7 +73,7 @@ def main(train_data, test_data, model_to, results_to, seed):
         X_train, y_train = train_sp[features], train_sp[target]
         X_test, y_test = test_sp[features], test_sp[target]
 
-        grid = tune_knn(X_train, y_train, k_values=range(1, 20, 2), cv=cv)
+        grid = tune_knn(X_train, y_train, k_values=range(1, 20, 2), cv=5, seed=seed)
 
         # save the fitted model
         with open(os.path.join(model_to, f"knn_{species.lower()}.pickle"), "wb") as f:
@@ -85,6 +84,7 @@ def main(train_data, test_data, model_to, results_to, seed):
                 "Species": species,
                 "Best k": grid.best_params_["kneighborsclassifier__n_neighbors"],
                 "CV Accuracy": round(grid.best_score_, 3),
+                "CV SD": round(grid.cv_results_["std_test_score"][grid.best_index_], 3),
                 **evaluate_model(grid, X_test, y_test),
             }
         )
