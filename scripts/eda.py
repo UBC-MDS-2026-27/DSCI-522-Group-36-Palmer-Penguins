@@ -42,7 +42,6 @@ def main(train_data, results_to):
     summary_table = make_summary_table(train_df)
     summary_table.to_csv(os.path.join(results_to, "summary_table.csv"))
 
-
     # figure 1: body mass boxplot by species and sex
     fig, ax = plt.subplots(figsize=(8, 4))
     sns.boxplot(

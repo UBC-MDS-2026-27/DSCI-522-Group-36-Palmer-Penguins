@@ -24,7 +24,7 @@ def make_summary_table(df):
     ValueError
         If df is empty or is missing a required column.
     """
-        # check the input first, so a wrong input stops with a clear message
+    # check the input first, so a wrong input stops with a clear message
     if not isinstance(df, pd.DataFrame):
         raise TypeError("df must be a pandas DataFrame")
     required = [
