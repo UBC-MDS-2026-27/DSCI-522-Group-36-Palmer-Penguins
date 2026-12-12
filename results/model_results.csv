@@ -1,4 +1,4 @@
-Species,Best k,CV Accuracy,Test Accuracy,Correct,Test size
-Adelie,9,0.945,0.865,32,37
-Chinstrap,9,0.9,0.941,16,17
-Gentoo,9,0.944,0.967,29,30
+Species,Best k,CV Accuracy,CV SD,Test Accuracy,Correct,Test size
+Adelie,13,0.936,0.036,0.865,32,37
+Chinstrap,1,0.885,0.088,0.941,16,17
+Gentoo,7,0.978,0.027,0.967,29,30
