@@ -1,13 +1,11 @@
-
-# System and Python files
-.DS_Store
 .venv/
-__pycache__/
-
-# Quarto temporary files
-*_files/
+.Rhistory
+.RData
 .quarto/
-
+**/*.quarto_ipynb
+**.ipynb_checkpoints
+**__pycache__
+.DS_Store
 
 # LaTeX temporary build files
 *.aux
@@ -15,7 +13,11 @@ __pycache__/
 *.tex
 *.toc
 
-# Generated data files (downloaded/created by code)
-
-/.quarto/
-**/*.quarto_ipynb
+# made by `make all` (deleted by `make clean`), so not committed;
+# docs/ is committed, because GitHub Pages serves the report from it
+data/raw/
+data/processed/
+results/
+analysis/*.html
+analysis/*.pdf
+analysis/*_files/
